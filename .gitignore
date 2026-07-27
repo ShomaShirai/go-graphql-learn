@@ -1,0 +1,21 @@
+*
+!/**/
+!*.*
+!Caddyfile
+!Makefile
+.vscode/
+.DS_Store
+db-data/
+caddy.production.dockerfile
+Caddyfile.production
+swarm.production.yml
+caddy_config
+caddy_data
+
+# Locally downloaded Kubernetes CLI binaries and checksums
+/kubectl
+/kubectl.sha256
+/kubectl.sha256sum
+/minikube
+/minikube.sha256
+/minikube.sha256sum
