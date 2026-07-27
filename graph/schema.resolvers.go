@@ -8,18 +8,59 @@ package graph
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	"example.com/go-gqlgen-sample/graph/model"
 )
 
 // CreateTodo is the resolver for the createTodo field.
 func (r *mutationResolver) CreateTodo(ctx context.Context, input model.NewTodo) (*model.Todo, error) {
-	panic(fmt.Errorf("not implemented: CreateTodo - createTodo"))
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	r.ensureSeedData()
+
+	user, ok := r.users[input.UserID]
+	if !ok {
+		return nil, fmt.Errorf("user %q not found", input.UserID)
+	}
+
+	todo := &model.Todo{
+		ID:   strconv.Itoa(r.nextTodoID),
+		Text: input.Text,
+		Done: false,
+		User: user,
+	}
+	r.nextTodoID++
+	r.todos = append(r.todos, todo)
+
+	return todo, nil
 }
 
 // Todos is the resolver for the todos field.
 func (r *queryResolver) Todos(ctx context.Context) ([]*model.Todo, error) {
-	panic(fmt.Errorf("not implemented: Todos - todos"))
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	r.ensureSeedData()
+
+	todos := make([]*model.Todo, len(r.todos))
+	copy(todos, r.todos)
+	return todos, nil
+}
+
+// User is the resolver for the user field.
+func (r *queryResolver) User(ctx context.Context, id string) (*model.User, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	r.ensureSeedData()
+
+	user, ok := r.users[id]
+	if !ok {
+		return nil, fmt.Errorf("user %q not found", id)
+	}
+	return user, nil
 }
 
 // Mutation returns MutationResolver implementation.
